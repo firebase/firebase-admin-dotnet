@@ -153,6 +153,9 @@ namespace FirebaseAdmin.Messaging.Tests
             Assert.Equal("test-topic", Assert.Single(response).TopicName);
             response = await messaging.ListTopicSubscriptionsAsync("test-fid", CancellationToken.None);
             Assert.Equal("test-topic", Assert.Single(response).TopicName);
+            var page = await messaging.ListTopicSubscriptionsPageAsync("test-fid", 1, "next", CancellationToken.None);
+            Assert.Equal("test-topic", Assert.Single(page.TopicSubscriptions).TopicName);
+            Assert.Equal("?pageSize=1&pageToken=next", handler.Requests[2].Url.Query);
             app.Delete();
         }
 

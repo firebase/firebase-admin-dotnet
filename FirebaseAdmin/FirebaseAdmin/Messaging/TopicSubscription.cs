@@ -32,13 +32,19 @@ namespace FirebaseAdmin.Messaging
         /// <summary>
         /// Gets the topic name.
         /// </summary>
-        [JsonProperty("topic_name")]
+        [JsonProperty("topicName")]
         public string TopicName { get; private set; }
 
         /// <summary>
         /// Gets the creation time as an RFC 3339 string, if provided by the service.
         /// </summary>
-        [JsonProperty("create_time")]
+        [JsonProperty("createTime")]
         public string CreateTime { get; private set; }
+
+        [JsonProperty("topic_name")]
+        private string LegacyTopicName { set => this.TopicName = value; }
+
+        [JsonProperty("create_time")]
+        private string LegacyCreateTime { set => this.CreateTime = value; }
     }
 }

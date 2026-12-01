@@ -1093,8 +1093,8 @@ Content-Type: application/json; charset=UTF-8
             {
                 Response = new List<string>
                 {
-                    @"{""topic_subscriptions"":[{""name"":""resource/one"",""topic_name"":""one"",""create_time"":""2026-01-15T01:30:15.123456789Z""}],""next_page_token"":""next+/=?""}",
-                    @"{""topic_subscriptions"":[{""topic_name"":""two""}]}",
+                    @"{""topicSubscriptions"":[{""name"":""resource/one"",""topicName"":""one"",""createTime"":""2026-01-15T01:30:15.123456789Z""}],""nextPageToken"":""next+/=?""}",
+                    @"{""topicSubscriptions"":[{""topicName"":""two""}]}",
                 },
             };
             var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
@@ -1119,6 +1119,111 @@ Content-Type: application/json; charset=UTF-8
             });
             Assert.Equal(string.Empty, handler.Requests[0].Url.Query);
             Assert.Equal("?pageToken=next%2B%2F%3D%3F", handler.Requests[1].Url.Query);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsAsync_SnakeCaseResponse()
+        {
+            var handler = new MockMessageHandler()
+            {
+                Response = new List<string>
+                {
+                    @"{""topic_subscriptions"":[{""topic_name"":""one"",""create_time"":""2026-01-15T01:30:15Z""}],""next_page_token"":""next""}",
+                    @"{""topic_subscriptions"":[]}",
+                },
+            };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            var subscription = Assert.Single(await client.ListTopicSubscriptionsAsync("fid"));
+
+            Assert.Equal("one", subscription.TopicName);
+            Assert.Equal("2026-01-15T01:30:15Z", subscription.CreateTime);
+            Assert.Equal(2, handler.Calls);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsPageAsync_ContinuesFromToken()
+        {
+            var handler = new MockMessageHandler()
+            {
+                Response = new List<string>
+                {
+                    @"{""topicSubscriptions"":[{""name"":""resource/one"",""topicName"":""one"",""createTime"":""2026-01-15T01:30:15.123456789Z""}],""nextPageToken"":""next+/=?""}",
+                    @"{""topicSubscriptions"":[{""topicName"":""two""}]}",
+                },
+            };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            var first = await client.ListTopicSubscriptionsPageAsync("fid", pageSize: 1);
+            Assert.Equal(1, handler.Calls);
+            Assert.Equal("?pageSize=1", handler.Requests[0].Url.Query);
+            var subscription = Assert.Single(first.TopicSubscriptions);
+            Assert.Equal("resource/one", subscription.Name);
+            Assert.Equal("one", subscription.TopicName);
+            Assert.Equal("2026-01-15T01:30:15.123456789Z", subscription.CreateTime);
+            Assert.Equal("next+/=?", first.NextPageToken);
+
+            var second = await client.ListTopicSubscriptionsPageAsync("fid", 1, first.NextPageToken);
+            Assert.Equal(2, handler.Calls);
+            Assert.Equal("?pageSize=1&pageToken=next%2B%2F%3D%3F", handler.Requests[1].Url.Query);
+            Assert.Equal("two", Assert.Single(second.TopicSubscriptions).TopicName);
+            Assert.Null(second.NextPageToken);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsPageAsync_EmptyPageWithNextToken()
+        {
+            var handler = new MockMessageHandler() { Response = "{\"nextPageToken\":\"next\"}" };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            var page = await client.ListTopicSubscriptionsPageAsync("fid");
+
+            Assert.Empty(page.TopicSubscriptions);
+            Assert.Equal("next", page.NextPageToken);
+            Assert.Equal(string.Empty, handler.Requests[0].Url.Query);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsPageAsync_InvalidPaginationArguments()
+        {
+            var handler = new MockMessageHandler();
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            await Assert.ThrowsAsync<ArgumentException>(() => client.ListTopicSubscriptionsPageAsync("fid", pageSize: 0));
+            await Assert.ThrowsAsync<ArgumentException>(() => client.ListTopicSubscriptionsPageAsync("fid", pageSize: -1));
+            await Assert.ThrowsAsync<ArgumentException>(() => client.ListTopicSubscriptionsPageAsync("fid", pageToken: string.Empty));
+            Assert.Equal(0, handler.Calls);
+        }
+
+        [Theory]
+        [InlineData(HttpStatusCode.Unauthorized, ErrorCode.Unauthenticated)]
+        [InlineData(HttpStatusCode.Forbidden, ErrorCode.PermissionDenied)]
+        [InlineData(HttpStatusCode.NotFound, ErrorCode.NotFound)]
+        public async Task ListTopicSubscriptionsPageAsync_HttpErrorWithNullBody(HttpStatusCode status, ErrorCode code)
+        {
+            var handler = new MockMessageHandler() { StatusCode = status, Response = "null" };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            var error = await Assert.ThrowsAsync<FirebaseMessagingException>(
+                () => client.ListTopicSubscriptionsPageAsync("fid"));
+
+            Assert.Equal(code, error.ErrorCode);
+            Assert.Equal(status, error.HttpResponse.StatusCode);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsPageAsync_Cancellation()
+        {
+            using (var cts = new CancellationTokenSource())
+            {
+                cts.Cancel();
+                var handler = new MockMessageHandler();
+                var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                    () => client.ListTopicSubscriptionsPageAsync("fid", cancellationToken: cts.Token));
+                Assert.Equal(0, handler.Calls);
+            }
         }
 
         [Theory]
