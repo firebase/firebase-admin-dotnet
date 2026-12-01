@@ -13,6 +13,7 @@
 // limitations under the License.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -1083,6 +1084,123 @@ Content-Type: application/json; charset=UTF-8
             Assert.Equal("test-topic", req.Message.Topic);
             Assert.False(req.ValidateOnly);
             Assert.Equal(5, handler.Calls);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsAsync_Paginates()
+        {
+            var handler = new MockMessageHandler()
+            {
+                Response = new List<string>
+                {
+                    @"{""topic_subscriptions"":[{""name"":""resource/one"",""topic_name"":""one"",""create_time"":""2026-01-15T01:30:15.123456789Z""}],""next_page_token"":""next+/=?""}",
+                    @"{""topic_subscriptions"":[{""topic_name"":""two""}]}",
+                },
+            };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            var result = await client.ListTopicSubscriptionsAsync("fid/with+special?");
+
+            Assert.Equal(2, result.Count);
+            Assert.Equal("resource/one", result[0].Name);
+            Assert.Equal("one", result[0].TopicName);
+            Assert.Equal("2026-01-15T01:30:15.123456789Z", result[0].CreateTime);
+            Assert.Equal("two", result[1].TopicName);
+            Assert.Null(result[1].Name);
+            Assert.Null(result[1].CreateTime);
+            Assert.Equal(2, handler.Calls);
+            Assert.All(handler.Requests, request =>
+            {
+                Assert.Equal(HttpMethod.Get, request.Method);
+                Assert.Null(request.Body);
+                Assert.Contains("/v1/projects/test-project/registrations/fid%2Fwith%2Bspecial%3F/topicSubscriptions", request.Url.AbsoluteUri);
+                this.CheckHeaders(request.Headers);
+                this.CheckTopicRequestHttpVersion(request);
+            });
+            Assert.Equal(string.Empty, handler.Requests[0].Url.Query);
+            Assert.Equal("?pageToken=next%2B%2F%3D%3F", handler.Requests[1].Url.Query);
+        }
+
+        [Theory]
+        [InlineData("{}")]
+        [InlineData("{\"topic_subscriptions\":[]}")]
+        public async Task ListTopicSubscriptionsAsync_Empty(string json)
+        {
+            var handler = new MockMessageHandler() { Response = json };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            Assert.Empty(await client.ListTopicSubscriptionsAsync("fid"));
+            Assert.Equal(1, handler.Calls);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsAsync_InvalidArguments()
+        {
+            var handler = new MockMessageHandler();
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+
+            await Assert.ThrowsAsync<ArgumentNullException>(() => client.ListTopicSubscriptionsAsync(null));
+            foreach (var id in new[] { string.Empty, "  ", ".", ".." })
+            {
+                await Assert.ThrowsAsync<ArgumentException>(() => client.ListTopicSubscriptionsAsync(id));
+            }
+
+            Assert.Equal(0, handler.Calls);
+        }
+
+        [Theory]
+        [InlineData("null")]
+        [InlineData("{\"topic_subscriptions\":[null]}")]
+        [InlineData("{\"topic_subscriptions\":[{}]}")]
+        [InlineData("{\"topic_subscriptions\":\"not a list\"}")]
+        public async Task ListTopicSubscriptionsAsync_InvalidResponse(string json)
+        {
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(new MockMessageHandler() { Response = json }));
+            await Assert.ThrowsAsync<FirebaseMessagingException>(() => client.ListTopicSubscriptionsAsync("fid"));
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsAsync_RepeatedPageToken()
+        {
+            var handler = new MockMessageHandler() { Response = "{\"next_page_token\":\"repeat\"}" };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+            await Assert.ThrowsAsync<FirebaseMessagingException>(() => client.ListTopicSubscriptionsAsync("fid"));
+            Assert.Equal(2, handler.Calls);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsAsync_SubsequentPageError()
+        {
+            var handler = new MockMessageHandler()
+            {
+                GenerateStatusCode = request => string.IsNullOrEmpty(request.Url.Query) ? HttpStatusCode.OK : HttpStatusCode.Forbidden,
+                GenerateResponse = request => string.IsNullOrEmpty(request.Url.Query)
+                    ? "{\"topic_subscriptions\":[{\"topic_name\":\"one\"}],\"next_page_token\":\"next\"}"
+                    : "{\"error\":{\"status\":\"PERMISSION_DENIED\",\"message\":\"Denied\"}}",
+            };
+            var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+            var exception = await Assert.ThrowsAsync<FirebaseMessagingException>(() => client.ListTopicSubscriptionsAsync("fid"));
+            Assert.Equal(ErrorCode.PermissionDenied, exception.ErrorCode);
+            Assert.Equal(2, handler.Calls);
+        }
+
+        [Fact]
+        public async Task ListTopicSubscriptionsAsync_CancellationBetweenPages()
+        {
+            using (var cts = new CancellationTokenSource())
+            {
+                var handler = new MockMessageHandler()
+                {
+                    GenerateResponse = request =>
+                    {
+                        cts.Cancel();
+                        return "{\"next_page_token\":\"next\"}";
+                    },
+                };
+                var client = this.CreateMessagingClient(new MockHttpClientFactory(handler));
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.ListTopicSubscriptionsAsync("fid", cts.Token));
+                Assert.Equal(1, handler.Calls);
+            }
         }
 
         [Fact]

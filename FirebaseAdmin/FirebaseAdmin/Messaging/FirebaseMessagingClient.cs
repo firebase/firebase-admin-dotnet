@@ -252,6 +252,60 @@ namespace FirebaseAdmin.Messaging
                 .ConfigureAwait(false);
         }
 
+        public async Task<IReadOnlyList<TopicSubscription>> ListTopicSubscriptionsAsync(
+            string registrationId, CancellationToken cancellationToken = default)
+        {
+            if (registrationId == null)
+            {
+                throw new ArgumentNullException(nameof(registrationId));
+            }
+
+            if (string.IsNullOrWhiteSpace(registrationId) || registrationId == "." || registrationId == "..")
+            {
+                throw new ArgumentException("Registration ID must be a non-empty path segment.", nameof(registrationId));
+            }
+
+            var url = $"{FcmBaseUrl}/v1/projects/{Uri.EscapeDataString(this.projectId)}/registrations/{Uri.EscapeDataString(registrationId)}/topicSubscriptions";
+            var subscriptions = new List<TopicSubscription>();
+            var seenPageTokens = new HashSet<string>();
+            string pageToken = null;
+            do
+            {
+                var pageUrl = pageToken == null ? url : $"{url}?pageToken={Uri.EscapeDataString(pageToken)}";
+                using (var request = new HttpRequestMessage(HttpMethod.Get, new Uri(pageUrl)))
+                {
+#if NET6_0_OR_GREATER
+                    request.Version = System.Net.HttpVersion.Version20;
+                    request.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+#endif
+                    AddCommonHeaders(request);
+                    var response = await this.httpClient
+                        .SendAndDeserializeAsync<ListTopicSubscriptionsResponse>(request, cancellationToken)
+                        .ConfigureAwait(false);
+                    var page = response.Result;
+                    if (page == null || (page.TopicSubscriptions != null
+                        && page.TopicSubscriptions.Any(item => item == null || string.IsNullOrEmpty(item.TopicName))))
+                    {
+                        throw new FirebaseMessagingException(ErrorCode.Unknown, "Invalid topic subscriptions response from FCM.");
+                    }
+
+                    if (page.TopicSubscriptions != null)
+                    {
+                        subscriptions.AddRange(page.TopicSubscriptions);
+                    }
+
+                    pageToken = page.NextPageToken;
+                    if (!string.IsNullOrEmpty(pageToken) && !seenPageTokens.Add(pageToken))
+                    {
+                        throw new FirebaseMessagingException(ErrorCode.Unknown, "FCM returned a repeated topic subscriptions page token.");
+                    }
+                }
+            }
+            while (!string.IsNullOrEmpty(pageToken));
+
+            return subscriptions.AsReadOnly();
+        }
+
         public void Dispose()
         {
             this.httpClient.Dispose();
@@ -598,6 +652,15 @@ namespace FirebaseAdmin.Messaging
         {
             [Newtonsoft.Json.JsonProperty("name")]
             public string Name { get; set; }
+        }
+
+        internal sealed class ListTopicSubscriptionsResponse
+        {
+            [Newtonsoft.Json.JsonProperty("topic_subscriptions")]
+            public List<TopicSubscription> TopicSubscriptions { get; set; }
+
+            [Newtonsoft.Json.JsonProperty("next_page_token")]
+            public string NextPageToken { get; set; }
         }
 
         internal sealed class Args

@@ -135,6 +135,28 @@ namespace FirebaseAdmin.Messaging.Tests
         }
 
         [Fact]
+        public async Task ListTopicSubscriptionsWithClientFactory()
+        {
+            var handler = new MockMessageHandler()
+            {
+                Response = "{\"topic_subscriptions\":[{\"topic_name\":\"test-topic\"}]}",
+            };
+            var app = FirebaseApp.Create(new AppOptions()
+            {
+                Credential = GoogleCredential.FromAccessToken("test-token"),
+                HttpClientFactory = new MockHttpClientFactory(handler),
+                ProjectId = "test-project",
+            });
+            var messaging = FirebaseMessaging.GetMessaging(app);
+
+            var response = await messaging.ListTopicSubscriptionsAsync("test-fid");
+            Assert.Equal("test-topic", Assert.Single(response).TopicName);
+            response = await messaging.ListTopicSubscriptionsAsync("test-fid", CancellationToken.None);
+            Assert.Equal("test-topic", Assert.Single(response).TopicName);
+            app.Delete();
+        }
+
+        [Fact]
         public async Task SubscribeWithClientFactory()
         {
             var handler = new MockMessageHandler()

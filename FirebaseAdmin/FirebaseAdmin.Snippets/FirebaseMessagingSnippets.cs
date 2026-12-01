@@ -21,6 +21,19 @@ namespace FirebaseAdmin.Snippets
 {
     internal class FirebaseMessagingSnippets
     {
+        internal static async Task ListTopicSubscriptionsAsync()
+        {
+            // [START list_topic_subscriptions]
+            var registrationId = "YOUR_FIREBASE_INSTALLATION_ID";
+            var subscriptions = await FirebaseMessaging.DefaultInstance.ListTopicSubscriptionsAsync(registrationId);
+            foreach (var subscription in subscriptions)
+            {
+                Console.WriteLine($"{subscription.TopicName}: {subscription.CreateTime}");
+            }
+
+            // [END list_topic_subscriptions]
+        }
+
         internal static async Task SendToTokenAsync()
         {
             // [START send_to_token]
