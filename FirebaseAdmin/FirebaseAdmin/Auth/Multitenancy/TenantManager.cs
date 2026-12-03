@@ -420,8 +420,9 @@ namespace FirebaseAdmin.Auth.Multitenancy
 
             public string GetNextPageToken(TenantsPage response)
             {
-                return string.IsNullOrEmpty(response.NextPageToken) ?
-                    null : response.NextPageToken;
+                return string.IsNullOrEmpty(response.NextPageToken)
+                    ? null
+                    : response.NextPageToken;
             }
         }
 
