@@ -5,8 +5,8 @@
   <ItemGroup>
     <PackageVersion Include="AsyncUsageAnalyzers" Version="1.0.0-alpha003" />
     <PackageVersion Include="coverlet.msbuild" Version="10.1.0" />
-    <PackageVersion Include="Google.Api.Gax.Rest" Version="4.15.2" />
-    <PackageVersion Include="Google.Apis.Auth" Version="1.77.0" />
+    <PackageVersion Include="Google.Api.Gax.Rest" Version="4.16.0" />
+    <PackageVersion Include="Google.Apis.Auth" Version="1.78.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Http" Version="2.3.13" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc" Version="2.3.13" />
     <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.14" />
