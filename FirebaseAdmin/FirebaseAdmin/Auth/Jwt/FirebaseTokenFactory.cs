@@ -72,8 +72,9 @@ namespace FirebaseAdmin.Auth.Jwt
 
             this.Clock = args.Clock ?? SystemClock.Default;
             this.IsEmulatorMode = args.IsEmulatorMode;
-            this.Signer = this.IsEmulatorMode ?
-                EmulatorSigner.Instance : args.Signer.ThrowIfNull(nameof(args.Signer));
+            this.Signer = this.IsEmulatorMode
+                ? EmulatorSigner.Instance
+                : args.Signer.ThrowIfNull(nameof(args.Signer));
         }
 
         internal ISigner Signer { get; }
