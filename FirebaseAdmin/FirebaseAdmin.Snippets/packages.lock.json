@@ -91,11 +91,11 @@
       },
       "System.Security.Cryptography.Xml": {
         "type": "Direct",
-        "requested": "[9.0.23, )",
-        "resolved": "9.0.23",
-        "contentHash": "8QcwiE3LXgk4qyldrueYj5lqnv9cyAJvMQl339mLNKoxvFOaUqCMlBPLHqYZssRl4IgZinT9GHOmI1iV0dffDA==",
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "RfXWeKcljjYZx5l/4i+6V4G8jP690jbHDhg4Wa/tNdNWvXn/c0WyyQySbpYLTuXB0fqzfttPoBCWMc8DFJNQzA==",
         "dependencies": {
-          "Microsoft.Bcl.Cryptography": "9.0.23"
+          "Microsoft.Bcl.Cryptography": "11.0.0"
         }
       },
       "System.Text.Json": {
@@ -521,13 +521,19 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
-        "resolved": "9.0.23",
-        "contentHash": "ZiHZ7NnZcFVprk1uZTAlS9VKTUGb+FawZKKvne4n2yhEFO1pY7dp/OKMpOQltg932XmrtGtC1m6LDxBRjPx7/Q==",
+        "resolved": "11.0.0",
+        "contentHash": "ORy81TXv7dmqfiY1jTVHrloBCglead8XNuwuTIAHm3LkoBcI51e2b2NpWB0sIcH2pJTsFuO+lTc6gW6++L/1Fw==",
         "dependencies": {
-          "System.Formats.Asn1": "9.0.23",
-          "System.Memory": "4.5.5",
-          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+          "Microsoft.Bcl.HashCode": "6.0.0",
+          "System.Formats.Asn1": "11.0.0",
+          "System.Memory": "4.6.3",
+          "System.Runtime.CompilerServices.Unsafe": "6.1.2"
         }
+      },
+      "Microsoft.Bcl.HashCode": {
+        "type": "Transitive",
+        "resolved": "6.0.0",
+        "contentHash": "GI4jcoi6eC9ZhNOQylIBaWOQjyGaR8T6N3tC1u8p3EXfndLCVNNWa+Zp+ocjvvS3kNBN09Zma2HXL0ezO0dRfw=="
       },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "Transitive",
@@ -891,12 +897,11 @@
       },
       "System.Formats.Asn1": {
         "type": "Transitive",
-        "resolved": "9.0.23",
-        "contentHash": "A/VUOAD6AbDwyUgxgKLAuemigoRNJYpxr5T2MzOFXgpICpORaPBHadq4OxzwjK/9b/4d8KKrWUuJzQeSjunWTg==",
+        "resolved": "11.0.0",
+        "contentHash": "RSIrJ7D8gEHykZWTfS/r9tz/G5YpxIQAaFFXSLLHhVaRed+/26KvqaXvUtqqMJMlNjubAcMvf3UJ+E6ABT8AWw==",
         "dependencies": {
-          "System.Buffers": "4.5.1",
-          "System.Memory": "4.5.5",
-          "System.ValueTuple": "4.5.0"
+          "System.Memory": "4.6.3",
+          "System.ValueTuple": "4.6.2"
         }
       },
       "System.Globalization": {
@@ -1272,14 +1277,14 @@
       },
       "System.Security.Cryptography.Xml": {
         "type": "Direct",
-        "requested": "[9.0.23, )",
-        "resolved": "9.0.23",
-        "contentHash": "8QcwiE3LXgk4qyldrueYj5lqnv9cyAJvMQl339mLNKoxvFOaUqCMlBPLHqYZssRl4IgZinT9GHOmI1iV0dffDA==",
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "RfXWeKcljjYZx5l/4i+6V4G8jP690jbHDhg4Wa/tNdNWvXn/c0WyyQySbpYLTuXB0fqzfttPoBCWMc8DFJNQzA==",
         "dependencies": {
-          "Microsoft.Bcl.Cryptography": "9.0.23",
-          "System.Memory": "4.5.5",
+          "Microsoft.Bcl.Cryptography": "11.0.0",
+          "System.Memory": "4.6.3",
           "System.Security.AccessControl": "6.0.0",
-          "System.Security.Cryptography.Pkcs": "9.0.23"
+          "System.Security.Cryptography.Pkcs": "11.0.0"
         }
       },
       "System.Text.Json": {
@@ -1702,12 +1707,11 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
-        "resolved": "9.0.23",
-        "contentHash": "ZiHZ7NnZcFVprk1uZTAlS9VKTUGb+FawZKKvne4n2yhEFO1pY7dp/OKMpOQltg932XmrtGtC1m6LDxBRjPx7/Q==",
+        "resolved": "11.0.0",
+        "contentHash": "ORy81TXv7dmqfiY1jTVHrloBCglead8XNuwuTIAHm3LkoBcI51e2b2NpWB0sIcH2pJTsFuO+lTc6gW6++L/1Fw==",
         "dependencies": {
-          "System.Formats.Asn1": "9.0.23",
-          "System.Memory": "4.5.5",
-          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+          "System.Formats.Asn1": "11.0.0",
+          "System.Runtime.CompilerServices.Unsafe": "6.1.2"
         }
       },
       "Microsoft.CodeAnalysis.Analyzers": {
@@ -2273,11 +2277,10 @@
       },
       "System.Formats.Asn1": {
         "type": "Transitive",
-        "resolved": "9.0.23",
-        "contentHash": "A/VUOAD6AbDwyUgxgKLAuemigoRNJYpxr5T2MzOFXgpICpORaPBHadq4OxzwjK/9b/4d8KKrWUuJzQeSjunWTg==",
+        "resolved": "11.0.0",
+        "contentHash": "RSIrJ7D8gEHykZWTfS/r9tz/G5YpxIQAaFFXSLLHhVaRed+/26KvqaXvUtqqMJMlNjubAcMvf3UJ+E6ABT8AWw==",
         "dependencies": {
-          "System.Buffers": "4.5.1",
-          "System.Memory": "4.5.5"
+          "System.Memory": "4.6.3"
         }
       },
       "System.Globalization": {
@@ -2712,12 +2715,12 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Transitive",
-        "resolved": "9.0.23",
-        "contentHash": "vy2OL0rGdetAaY1437d0VFrdc2yau4i5ZtUmnq5bO5QYfwbtrr2toTtL9UKIKhOI4FNWyTQHchvAUcemFSDeVg==",
+        "resolved": "11.0.0",
+        "contentHash": "G8mTjSWrwaPJ2bJRbKuI4ZqdKUYcANK0KtNH3s8/va3nXiF/Pk/yhv2R17rv5PBKJO5+ZXDyhTnZXh0W9v0J8w==",
         "dependencies": {
-          "Microsoft.Bcl.Cryptography": "9.0.23",
-          "System.Formats.Asn1": "9.0.23",
-          "System.Runtime.CompilerServices.Unsafe": "6.0.0",
+          "Microsoft.Bcl.Cryptography": "11.0.0",
+          "System.Formats.Asn1": "11.0.0",
+          "System.Runtime.CompilerServices.Unsafe": "6.1.2",
           "System.Security.Cryptography.Cng": "5.0.0"
         }
       },
