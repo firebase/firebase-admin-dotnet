@@ -252,6 +252,89 @@ namespace FirebaseAdmin.Messaging
                 .ConfigureAwait(false);
         }
 
+        public async Task<IReadOnlyList<TopicSubscription>> ListTopicSubscriptionsAsync(
+            string registrationId, CancellationToken cancellationToken = default)
+        {
+            var subscriptions = new List<TopicSubscription>();
+            var seenPageTokens = new HashSet<string>();
+            string pageToken = null;
+            do
+            {
+                var page = await this.ListTopicSubscriptionsPageAsync(
+                    registrationId, null, pageToken, cancellationToken).ConfigureAwait(false);
+                subscriptions.AddRange(page.TopicSubscriptions);
+                pageToken = page.NextPageToken;
+                if (pageToken != null && !seenPageTokens.Add(pageToken))
+                {
+                    throw new FirebaseMessagingException(ErrorCode.Unknown, "FCM returned a repeated topic subscriptions page token.");
+                }
+            }
+            while (pageToken != null);
+
+            return subscriptions.AsReadOnly();
+        }
+
+        public async Task<TopicSubscriptionsPage> ListTopicSubscriptionsPageAsync(
+            string registrationId,
+            int? pageSize = null,
+            string pageToken = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (registrationId == null)
+            {
+                throw new ArgumentNullException(nameof(registrationId));
+            }
+
+            if (string.IsNullOrWhiteSpace(registrationId) || registrationId == "." || registrationId == "..")
+            {
+                throw new ArgumentException("Registration ID must be a non-empty path segment.", nameof(registrationId));
+            }
+
+            if (pageSize <= 0)
+            {
+                throw new ArgumentException("Page size must be positive.", nameof(pageSize));
+            }
+
+            if (pageToken == string.Empty)
+            {
+                throw new ArgumentException("Page token must not be empty.", nameof(pageToken));
+            }
+
+            var url = $"{FcmBaseUrl}/v1/projects/{Uri.EscapeDataString(this.projectId)}/registrations/{Uri.EscapeDataString(registrationId)}/topicSubscriptions";
+            var query = new Dictionary<string, object>();
+            if (pageSize.HasValue)
+            {
+                query.Add("pageSize", pageSize.Value);
+            }
+
+            if (pageToken != null)
+            {
+                query.Add("pageToken", pageToken);
+            }
+
+            using (var request = new HttpRequestMessage(HttpMethod.Get, new Uri(url + HttpUtils.EncodeQueryParams(query))))
+            {
+#if NET6_0_OR_GREATER
+                request.Version = System.Net.HttpVersion.Version20;
+                request.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+#endif
+                AddCommonHeaders(request);
+                var response = await this.httpClient
+                    .SendAndDeserializeAsync<ListTopicSubscriptionsResponse>(request, cancellationToken)
+                    .ConfigureAwait(false);
+                var page = response.Result;
+                if (page == null || (page.TopicSubscriptions != null
+                    && page.TopicSubscriptions.Any(item => item == null || string.IsNullOrEmpty(item.TopicName))))
+                {
+                    throw new FirebaseMessagingException(ErrorCode.Unknown, "Invalid topic subscriptions response from FCM.");
+                }
+
+                return new TopicSubscriptionsPage(
+                    (page.TopicSubscriptions ?? new List<TopicSubscription>()).AsReadOnly(),
+                    string.IsNullOrEmpty(page.NextPageToken) ? null : page.NextPageToken);
+            }
+        }
+
         public void Dispose()
         {
             this.httpClient.Dispose();
@@ -598,6 +681,21 @@ namespace FirebaseAdmin.Messaging
         {
             [Newtonsoft.Json.JsonProperty("name")]
             public string Name { get; set; }
+        }
+
+        internal sealed class ListTopicSubscriptionsResponse
+        {
+            [Newtonsoft.Json.JsonProperty("topicSubscriptions")]
+            public List<TopicSubscription> TopicSubscriptions { get; set; }
+
+            [Newtonsoft.Json.JsonProperty("nextPageToken")]
+            public string NextPageToken { get; set; }
+
+            [Newtonsoft.Json.JsonProperty("topic_subscriptions")]
+            private List<TopicSubscription> LegacyTopicSubscriptions { set => this.TopicSubscriptions = value; }
+
+            [Newtonsoft.Json.JsonProperty("next_page_token")]
+            private string LegacyNextPageToken { set => this.NextPageToken = value; }
         }
 
         internal sealed class Args
