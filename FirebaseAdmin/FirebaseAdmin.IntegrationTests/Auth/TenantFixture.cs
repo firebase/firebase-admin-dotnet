@@ -33,6 +33,7 @@ namespace FirebaseAdmin.IntegrationTests.Auth
                 DisplayName = "admin-dotnet-tenant",
                 PasswordSignUpAllowed = true,
                 EmailLinkSignInEnabled = true,
+                AnonymousSignInEnabled = true,
             };
             this.Tenant = tenantManager.CreateTenantAsync(args).Result;
             this.Auth = tenantManager.AuthForTenant(this.Tenant.TenantId);

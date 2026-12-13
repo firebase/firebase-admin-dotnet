@@ -39,6 +39,12 @@ namespace FirebaseAdmin.Auth.Multitenancy
         [JsonProperty("enableEmailLinkSignin")]
         public bool? EmailLinkSignInEnabled { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the anonymous sign-in provider is enabled.
+        /// </summary>
+        [JsonProperty("enableAnonymousUser")]
+        public bool? AnonymousSignInEnabled { get; set; }
+
         [JsonProperty("name")]
         internal string Name { get; set; }
     }
