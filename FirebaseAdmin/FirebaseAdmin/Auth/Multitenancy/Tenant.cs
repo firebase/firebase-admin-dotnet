@@ -65,6 +65,11 @@ namespace FirebaseAdmin.Auth.Multitenancy
         /// </summary>
         public bool EmailLinkSignInEnabled => this.args.EmailLinkSignInEnabled ?? false;
 
+        /// <summary>
+        /// Gets a value indicating whether the anonymous sign-in provider is enabled.
+        /// </summary>
+        public bool AnonymousSignInEnabled => this.args.AnonymousSignInEnabled ?? false;
+
         private string ExtractResourceId(string resourceName)
         {
             var segments = resourceName.Split('/');
