@@ -39,6 +39,7 @@ namespace FirebaseAdmin.IntegrationTests.Auth
             Assert.Equal("admin-dotnet-tenant", tenant.DisplayName);
             Assert.True(tenant.PasswordSignUpAllowed);
             Assert.True(tenant.EmailLinkSignInEnabled);
+            Assert.True(tenant.AnonymousSignInEnabled);
         }
 
         [Fact]
@@ -52,6 +53,7 @@ namespace FirebaseAdmin.IntegrationTests.Auth
             Assert.Equal("admin-dotnet-tenant", tenant.DisplayName);
             Assert.True(tenant.PasswordSignUpAllowed);
             Assert.True(tenant.EmailLinkSignInEnabled);
+            Assert.True(tenant.AnonymousSignInEnabled);
         }
 
         [Fact]
@@ -77,6 +79,7 @@ namespace FirebaseAdmin.IntegrationTests.Auth
             Assert.Equal("admin-dotnet-tenant", tenant.DisplayName);
             Assert.True(tenant.PasswordSignUpAllowed);
             Assert.True(tenant.EmailLinkSignInEnabled);
+            Assert.True(tenant.AnonymousSignInEnabled);
         }
 
         [Fact]
@@ -88,6 +91,7 @@ namespace FirebaseAdmin.IntegrationTests.Auth
                 DisplayName = "new-dotnet-tenant",
                 PasswordSignUpAllowed = false,
                 EmailLinkSignInEnabled = false,
+                AnonymousSignInEnabled = false,
             };
 
             var tenant = await FirebaseAuth.DefaultInstance.TenantManager
@@ -97,6 +101,7 @@ namespace FirebaseAdmin.IntegrationTests.Auth
             Assert.Equal("new-dotnet-tenant", tenant.DisplayName);
             Assert.False(tenant.PasswordSignUpAllowed);
             Assert.False(tenant.EmailLinkSignInEnabled);
+            Assert.False(tenant.AnonymousSignInEnabled);
         }
 
         [Fact]

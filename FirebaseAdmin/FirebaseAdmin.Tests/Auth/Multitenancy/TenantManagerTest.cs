@@ -55,6 +55,22 @@ namespace FirebaseAdmin.Auth.Multitenancy.Tests
             ""name"": ""projects/project1/tenants/tenant1"",
             ""displayName"": ""Test Tenant"",
             ""allowPasswordSignup"": true,
+            ""enableEmailLinkSignin"": true,
+            ""enableAnonymousUser"": true
+        }";
+
+        private const string TenantAnonymousSignInDisabledResponse = @"{
+            ""name"": ""projects/project1/tenants/tenant1"",
+            ""displayName"": ""Test Tenant"",
+            ""allowPasswordSignup"": true,
+            ""enableEmailLinkSignin"": true,
+            ""enableAnonymousUser"": false
+        }";
+
+        private const string TenantAnonymousSignInUnsetResponse = @"{
+            ""name"": ""projects/project1/tenants/tenant1"",
+            ""displayName"": ""Test Tenant"",
+            ""allowPasswordSignup"": true,
             ""enableEmailLinkSignin"": true
         }";
 
@@ -127,6 +143,40 @@ namespace FirebaseAdmin.Auth.Multitenancy.Tests
         }
 
         [Theory]
+        [MemberData(nameof(TestConfigs))]
+        public async Task GetTenantAnonymousSignInDisabled(TestConfig config)
+        {
+            var handler = new MockMessageHandler()
+            {
+                Response = TenantAnonymousSignInDisabledResponse,
+            };
+            var auth = config.CreateFirebaseAuth(handler);
+
+            var tenant = await auth.TenantManager.GetTenantAsync("tenant1");
+
+            Assert.Equal("tenant1", tenant.TenantId);
+            Assert.False(tenant.AnonymousSignInEnabled);
+            Assert.Single(handler.Requests);
+        }
+
+        [Theory]
+        [MemberData(nameof(TestConfigs))]
+        public async Task GetTenantAnonymousSignInUnset(TestConfig config)
+        {
+            var handler = new MockMessageHandler()
+            {
+                Response = TenantAnonymousSignInUnsetResponse,
+            };
+            var auth = config.CreateFirebaseAuth(handler);
+
+            var tenant = await auth.TenantManager.GetTenantAsync("tenant1");
+
+            Assert.Equal("tenant1", tenant.TenantId);
+            Assert.False(tenant.AnonymousSignInEnabled);
+            Assert.Single(handler.Requests);
+        }
+
+        [Theory]
         [MemberData(nameof(InvalidStrings))]
         public async Task GetTenantNoId(TestConfig config, string tenantId)
         {
@@ -187,6 +237,7 @@ namespace FirebaseAdmin.Auth.Multitenancy.Tests
                 DisplayName = "Test Tenant",
                 PasswordSignUpAllowed = true,
                 EmailLinkSignInEnabled = true,
+                AnonymousSignInEnabled = true,
             };
 
             var provider = await auth.TenantManager.CreateTenantAsync(args);
@@ -199,10 +250,11 @@ namespace FirebaseAdmin.Auth.Multitenancy.Tests
 
             var body = NewtonsoftJsonSerializer.Instance.Deserialize<JObject>(
                 handler.LastRequestBody);
-            Assert.Equal(3, body.Count);
+            Assert.Equal(4, body.Count);
             Assert.Equal("Test Tenant", body["displayName"]);
             Assert.True((bool)body["allowPasswordSignup"]);
             Assert.True((bool)body["enableEmailLinkSignin"]);
+            Assert.True((bool)body["enableAnonymousUser"]);
         }
 
         [Theory]
@@ -274,6 +326,7 @@ namespace FirebaseAdmin.Auth.Multitenancy.Tests
                 DisplayName = "Test Tenant",
                 PasswordSignUpAllowed = true,
                 EmailLinkSignInEnabled = true,
+                AnonymousSignInEnabled = true,
             };
 
             var provider = await auth.TenantManager.UpdateTenantAsync("tenant1", args);
@@ -282,15 +335,44 @@ namespace FirebaseAdmin.Auth.Multitenancy.Tests
             Assert.Single(handler.Requests);
             var request = handler.Requests[0];
             Assert.Equal(HttpUtils.Patch, request.Method);
-            var mask = "allowPasswordSignup%2CdisplayName%2CenableEmailLinkSignin";
+            var mask = "allowPasswordSignup%2CdisplayName%2CenableAnonymousUser%2CenableEmailLinkSignin";
             config.AssertRequest($"tenants/tenant1?updateMask={mask}", request);
 
             var body = NewtonsoftJsonSerializer.Instance.Deserialize<JObject>(
                 handler.LastRequestBody);
-            Assert.Equal(3, body.Count);
+            Assert.Equal(4, body.Count);
             Assert.Equal("Test Tenant", body["displayName"]);
             Assert.True((bool)body["allowPasswordSignup"]);
             Assert.True((bool)body["enableEmailLinkSignin"]);
+            Assert.True((bool)body["enableAnonymousUser"]);
+        }
+
+        [Theory]
+        [MemberData(nameof(TestConfigs))]
+        public async Task UpdateTenantAnonymousSignInDisabled(TestConfig config)
+        {
+            var handler = new MockMessageHandler()
+            {
+                Response = TenantAnonymousSignInDisabledResponse,
+            };
+            var auth = config.CreateFirebaseAuth(handler);
+            var args = new TenantArgs()
+            {
+                AnonymousSignInEnabled = false,
+            };
+
+            var tenant = await auth.TenantManager.UpdateTenantAsync("tenant1", args);
+
+            Assert.False(tenant.AnonymousSignInEnabled);
+            Assert.Single(handler.Requests);
+            var request = handler.Requests[0];
+            Assert.Equal(HttpUtils.Patch, request.Method);
+            config.AssertRequest("tenants/tenant1?updateMask=enableAnonymousUser", request);
+
+            var body = NewtonsoftJsonSerializer.Instance.Deserialize<JObject>(
+                handler.LastRequestBody);
+            Assert.Single(body);
+            Assert.False((bool)body["enableAnonymousUser"]);
         }
 
         [Theory]
@@ -717,6 +799,7 @@ namespace FirebaseAdmin.Auth.Multitenancy.Tests
             Assert.Equal("Test Tenant", tenant.DisplayName);
             Assert.True(tenant.PasswordSignUpAllowed);
             Assert.True(tenant.EmailLinkSignInEnabled);
+            Assert.True(tenant.AnonymousSignInEnabled);
         }
 
         public class TestConfig
