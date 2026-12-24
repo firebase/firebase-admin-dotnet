@@ -21,6 +21,40 @@ namespace FirebaseAdmin.Snippets
 {
     internal class FirebaseMessagingSnippets
     {
+        internal static async Task ListTopicSubscriptionsAsync()
+        {
+            // [START list_topic_subscriptions]
+            var registrationId = "YOUR_FIREBASE_INSTALLATION_ID";
+            var subscriptions = await FirebaseMessaging.DefaultInstance.ListTopicSubscriptionsAsync(registrationId);
+            foreach (var subscription in subscriptions)
+            {
+                Console.WriteLine($"{subscription.TopicName}: {subscription.CreateTime}");
+            }
+
+            // [END list_topic_subscriptions]
+        }
+
+        internal static async Task ListTopicSubscriptionsByPageAsync()
+        {
+            // [START list_topic_subscriptions_by_page]
+            var registrationId = "YOUR_FIREBASE_INSTALLATION_ID";
+            string pageToken = null;
+            do
+            {
+                var page = await FirebaseMessaging.DefaultInstance.ListTopicSubscriptionsPageAsync(
+                    registrationId, pageSize: 100, pageToken: pageToken);
+                foreach (var subscription in page.TopicSubscriptions)
+                {
+                    Console.WriteLine($"{subscription.TopicName}: {subscription.CreateTime}");
+                }
+
+                pageToken = page.NextPageToken;
+            }
+            while (pageToken != null);
+
+            // [END list_topic_subscriptions_by_page]
+        }
+
         internal static async Task SendToTokenAsync()
         {
             // [START send_to_token]
