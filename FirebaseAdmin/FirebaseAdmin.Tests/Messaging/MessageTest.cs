@@ -527,6 +527,82 @@ namespace FirebaseAdmin.Messaging.Tests
         }
 
         [Fact]
+        public void AndroidNotificationWithoutEventTimestamp()
+        {
+            var message = new Message()
+            {
+                Topic = "test-topic",
+                Android = new AndroidConfig()
+                {
+                    Notification = new AndroidNotification()
+                    {
+                        Title = "title",
+                    },
+                },
+            };
+            var expected = new JObject()
+            {
+                { "topic", "test-topic" },
+                {
+                    "android", new JObject()
+                    {
+                        {
+                            "notification", new JObject()
+                            {
+                                { "title", "title" },
+                                { "sticky", false },
+                                { "local_only", false },
+                                { "default_vibrate_timings", false },
+                                { "default_sound", false },
+                                { "default_light_settings", false },
+                            }
+                        },
+                    }
+                },
+            };
+            this.AssertJsonEquals(expected, message);
+        }
+
+        [Fact]
+        public void AndroidNotificationWithEventTimestamp()
+        {
+            var message = new Message()
+            {
+                Topic = "test-topic",
+                Android = new AndroidConfig()
+                {
+                    Notification = new AndroidNotification()
+                    {
+                        Title = "title",
+                        EventTimestamp = new DateTime(2020, 6, 27, 20, 29, 6, DateTimeKind.Utc),
+                    },
+                },
+            };
+            var expected = new JObject()
+            {
+                { "topic", "test-topic" },
+                {
+                    "android", new JObject()
+                    {
+                        {
+                            "notification", new JObject()
+                            {
+                                { "title", "title" },
+                                { "sticky", false },
+                                { "local_only", false },
+                                { "default_vibrate_timings", false },
+                                { "default_sound", false },
+                                { "default_light_settings", false },
+                                { "event_time", "2020-06-27T20:29:06.000000000Z" },
+                            }
+                        },
+                    }
+                },
+            };
+            this.AssertJsonEquals(expected, message);
+        }
+
+        [Fact]
         public void AndroidConfigDeserialization()
         {
             var original = new AndroidConfig()

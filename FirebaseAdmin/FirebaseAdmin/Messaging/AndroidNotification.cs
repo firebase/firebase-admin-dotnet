@@ -139,7 +139,8 @@ namespace FirebaseAdmin.Messaging
         /// <summary>
         /// Gets or sets the time that the event in the notification occurred for notifications
         /// that inform users about events with an absolute time reference. Notifications in the panel
-        /// are sorted by this time.
+        /// are sorted by this time. When left at its default value, the event time is not included
+        /// in the message.
         /// </summary>
         [JsonIgnore]
         public DateTime EventTimestamp { get; set; }
@@ -371,6 +372,11 @@ namespace FirebaseAdmin.Messaging
         {
             get
             {
+                if (this.EventTimestamp == default(DateTime))
+                {
+                    return null;
+                }
+
                 return this.EventTimestamp.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.ffffff000'Z'", CultureInfo.InvariantCulture);
             }
 
