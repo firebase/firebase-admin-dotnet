@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using FirebaseAdmin.Auth.Hash;
 using FirebaseAdmin.Auth.Jwt;
 using FirebaseAdmin.Auth.Jwt.Tests;
+using FirebaseAdmin.Auth.Multitenancy.Tests;
 using FirebaseAdmin.Auth.Tests;
 using FirebaseAdmin.Tests;
 using FirebaseAdmin.Util;
@@ -520,7 +521,7 @@ namespace FirebaseAdmin.Auth.Users.Tests
             var customOptions = new ListUsersOptions()
             {
                 PageSize = 3,
-                PageToken = "custom-token",
+                PageToken = "custom+token=1&2#3",
             };
 
             var pagedEnumerable = auth.ListUsersAsync(customOptions);
@@ -538,7 +539,8 @@ namespace FirebaseAdmin.Auth.Users.Tests
 
             Assert.Equal(2, handler.Requests.Count);
             config.AssertRequest(
-                "accounts:batchGet?maxResults=3&nextPageToken=custom-token", handler.Requests[0]);
+                "accounts:batchGet?maxResults=3&nextPageToken=custom%2Btoken%3D1%262%233",
+                handler.Requests[0]);
             config.AssertRequest(
                 "accounts:batchGet?maxResults=3&nextPageToken=token", handler.Requests[1]);
         }
@@ -2092,7 +2094,21 @@ namespace FirebaseAdmin.Auth.Users.Tests
             var args = CreateArgs();
             args.TenantId = string.Empty;
 
-            Assert.Throws<ArgumentException>(() => new FirebaseUserManager(args));
+            var exception = Assert.Throws<ArgumentException>(() => new FirebaseUserManager(args));
+            Assert.Equal("Tenant ID must not be empty.", exception.Message);
+        }
+
+        [Theory]
+        [MemberData(
+            nameof(TenantManagerTest.MalformedTenantIdData),
+            MemberType = typeof(TenantManagerTest))]
+        public void MalformedTenantId(string tenantId)
+        {
+            var args = CreateArgs();
+            args.TenantId = tenantId;
+
+            var exception = Assert.Throws<ArgumentException>(() => new FirebaseUserManager(args));
+            Assert.Equal($"Invalid tenant ID: {tenantId}", exception.Message);
         }
 
         private static FirebaseUserManager.Args CreateArgs()

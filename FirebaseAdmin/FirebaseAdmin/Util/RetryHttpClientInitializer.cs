@@ -40,16 +40,16 @@ namespace FirebaseAdmin.Util
                 this.retryOptions, clock, waiter);
         }
 
-        public void Initialize(ConfigurableHttpClient client)
+        public void Initialize(ConfigurableHttpClient httpClient)
         {
-            client.MessageHandler.AddExceptionHandler(this.backOffHandler);
-            client.MessageHandler.AddUnsuccessfulResponseHandler(this.backOffHandler);
+            httpClient.MessageHandler.AddExceptionHandler(this.backOffHandler);
+            httpClient.MessageHandler.AddUnsuccessfulResponseHandler(this.backOffHandler);
 
             // NumTries is the global setting that controls how many times the
             // ConfigurableMessageHandler is willing to retry a request. This defaults to 3 in the
             // Google API client and does not honor the ExponentialBackOff.MaxRetries setting. See
             // https://github.com/googleapis/google-api-dotnet-client/issues/1461.
-            client.MessageHandler.NumTries = this.retryOptions.MaxRetries + 1;
+            httpClient.MessageHandler.NumTries = this.retryOptions.MaxRetries + 1;
         }
 
         /// <summary>

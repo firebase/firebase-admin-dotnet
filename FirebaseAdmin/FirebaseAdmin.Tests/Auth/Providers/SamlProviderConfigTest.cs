@@ -28,6 +28,20 @@ namespace FirebaseAdmin.Auth.Providers.Tests
 {
     public class SamlProviderConfigTest
     {
+        public static readonly IEnumerable<string> MalformedProviderIdStrings = new List<string>()
+        {
+            "saml.",
+            "saml..",
+            "saml.\n",
+            "saml.provider\n",
+            "saml.provider.",
+            "saml.provider/1",
+            "saml.provider?foo=bar",
+            "saml.provider#frag",
+            "saml.provider%2f1",
+            "saml.provider&extra=1",
+        };
+
         private const string SamlProviderConfigResponse = @"{
             ""name"": ""projects/mock-project-id/inboundSamlConfigs/saml.provider"",
             ""displayName"": ""samlProviderName"",
@@ -63,6 +77,13 @@ namespace FirebaseAdmin.Auth.Providers.Tests
                 ]
             }}",
         };
+
+        public static IEnumerable<object[]> MalformedProviderIds()
+        {
+            return ProviderTestConfig.TestConfigs.SelectMany(
+                config => MalformedProviderIdStrings,
+                (config, id) => config.Concat(new object[] { id }).ToArray());
+        }
 
         [Theory]
         [MemberData(nameof(ProviderTestConfig.TestConfigs), MemberType=typeof(ProviderTestConfig))]
@@ -100,9 +121,25 @@ namespace FirebaseAdmin.Auth.Providers.Tests
         {
             var auth = config.CreateAuth();
 
+            foreach (var providerId in new[] { "oidc.provider", "\uFEFFsaml.provider" })
+            {
+                var exception = await Assert.ThrowsAsync<ArgumentException>(
+                    () => auth.GetSamlProviderConfigAsync(providerId));
+                Assert.Equal("SAML provider ID must have the prefix 'saml.'.", exception.Message);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(MalformedProviderIds))]
+        public async Task GetConfigMalformedProviderId(ProviderTestConfig config, string providerId)
+        {
+            var handler = new MockMessageHandler();
+            var auth = config.CreateAuth(handler);
+
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => auth.GetSamlProviderConfigAsync("oidc.provider"));
-            Assert.Equal("SAML provider ID must have the prefix 'saml.'.", exception.Message);
+                () => auth.GetSamlProviderConfigAsync(providerId));
+            Assert.Equal($"Invalid SAML provider ID: {providerId}", exception.Message);
+            Assert.Empty(handler.Requests);
         }
 
         [Theory]
@@ -278,8 +315,8 @@ namespace FirebaseAdmin.Auth.Providers.Tests
             this.AssertSamlProviderConfig(provider);
             var request = Assert.Single(handler.Requests);
             Assert.Equal(ProviderTestConfig.PatchMethod, request.Method);
-            var mask = "displayName,enabled,idpConfig.idpCertificates,idpConfig.idpEntityId,idpConfig.ssoUrl,"
-                + "spConfig.callbackUri,spConfig.spEntityId";
+            var mask = "displayName%2Cenabled%2CidpConfig.idpCertificates%2CidpConfig.idpEntityId%2CidpConfig.ssoUrl%2C"
+                + "spConfig.callbackUri%2CspConfig.spEntityId";
             config.AssertRequest(
                 $"inboundSamlConfigs/saml.provider?updateMask={mask}", request);
 
@@ -384,11 +421,25 @@ namespace FirebaseAdmin.Auth.Providers.Tests
             };
             var auth = config.CreateAuth(handler);
 
-            await auth.DeleteProviderConfigAsync("saml.provider");
+            await auth.DeleteProviderConfigAsync("saml.my-provider_1.v2");
 
             var request = Assert.Single(handler.Requests);
             Assert.Equal(HttpMethod.Delete, request.Method);
-            config.AssertRequest("inboundSamlConfigs/saml.provider", request);
+            config.AssertRequest("inboundSamlConfigs/saml.my-provider_1.v2", request);
+        }
+
+        [Theory]
+        [MemberData(nameof(MalformedProviderIds))]
+        public async Task DeleteConfigMalformedProviderId(
+            ProviderTestConfig config, string providerId)
+        {
+            var handler = new MockMessageHandler();
+            var auth = config.CreateAuth(handler);
+
+            var exception = await Assert.ThrowsAsync<ArgumentException>(
+                () => auth.DeleteProviderConfigAsync(providerId));
+            Assert.Equal($"Invalid SAML provider ID: {providerId}", exception.Message);
+            Assert.Empty(handler.Requests);
         }
 
         [Theory]
@@ -555,7 +606,7 @@ namespace FirebaseAdmin.Auth.Providers.Tests
             var customOptions = new ListProviderConfigsOptions()
             {
                 PageSize = 3,
-                PageToken = "custom-token",
+                PageToken = "custom+token=1&2#3",
             };
 
             var pagedEnumerable = auth.ListSamlProviderConfigsAsync(customOptions);
@@ -569,7 +620,7 @@ namespace FirebaseAdmin.Auth.Providers.Tests
 
             Assert.Equal(2, handler.Requests.Count);
             config.AssertRequest(
-                "inboundSamlConfigs?pageSize=3&pageToken=custom-token", handler.Requests[0]);
+                "inboundSamlConfigs?pageSize=3&pageToken=custom%2Btoken%3D1%262%233", handler.Requests[0]);
             config.AssertRequest(
                 "inboundSamlConfigs?pageSize=3&pageToken=token", handler.Requests[1]);
         }
@@ -675,6 +726,26 @@ namespace FirebaseAdmin.Auth.Providers.Tests
                     },
                     "SAML provider ID must have the prefix 'saml.'.",
                 };
+                yield return new object[]
+                {
+                    new SamlProviderConfigArgs()
+                    {
+                        ProviderId = "\uFEFFsaml.provider",
+                    },
+                    "SAML provider ID must have the prefix 'saml.'.",
+                };
+                foreach (var providerId in MalformedProviderIdStrings)
+                {
+                    yield return new object[]
+                    {
+                        new SamlProviderConfigArgs()
+                        {
+                            ProviderId = providerId,
+                        },
+                        $"Invalid SAML provider ID: {providerId}",
+                    };
+                }
+
                 yield return new object[]
                 {
                     new SamlProviderConfigArgs()
@@ -818,6 +889,26 @@ namespace FirebaseAdmin.Auth.Providers.Tests
                     },
                     "SAML provider ID must have the prefix 'saml.'.",
                 };
+                yield return new object[]
+                {
+                    new SamlProviderConfigArgs()
+                    {
+                        ProviderId = "\uFEFFsaml.provider",
+                    },
+                    "SAML provider ID must have the prefix 'saml.'.",
+                };
+                foreach (var providerId in MalformedProviderIdStrings)
+                {
+                    yield return new object[]
+                    {
+                        new SamlProviderConfigArgs()
+                        {
+                            ProviderId = providerId,
+                        },
+                        $"Invalid SAML provider ID: {providerId}",
+                    };
+                }
+
                 yield return new object[]
                 {
                     new SamlProviderConfigArgs()
