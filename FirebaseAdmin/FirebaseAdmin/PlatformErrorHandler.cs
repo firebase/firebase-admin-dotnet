@@ -43,7 +43,7 @@ namespace FirebaseAdmin
             HttpResponseMessage response, string body)
         {
             var parsedResponse = this.ParseResponseBody(body);
-            var status = parsedResponse.Error?.Status ?? string.Empty;
+            var status = parsedResponse?.Error?.Status ?? string.Empty;
             var defaults = base.CreateExceptionArgs(response, body);
 
             ErrorCode code;
@@ -52,7 +52,7 @@ namespace FirebaseAdmin
                 code = defaults.Code;
             }
 
-            var message = parsedResponse.Error?.Message;
+            var message = parsedResponse?.Error?.Message;
             if (string.IsNullOrEmpty(message))
             {
                 message = defaults.Message;

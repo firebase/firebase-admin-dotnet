@@ -500,6 +500,64 @@ namespace FirebaseAdmin.Messaging
         }
 
         /// <summary>
+        /// Lists all topic subscriptions for a Firebase installation ID or FCM registration token.
+        /// The results are collected across all pages and do not represent an atomic snapshot.
+        /// Requires the <c>cloudmessaging.topicSubscriptions.list</c> IAM permission.
+        /// </summary>
+        /// <param name="registrationId">The Firebase installation ID or FCM registration token.</param>
+        /// <returns>A task that completes with the subscription list, which may be empty.</returns>
+        /// <exception cref="ArgumentNullException">If the registration ID is null.</exception>
+        /// <exception cref="ArgumentException">If the registration ID is empty, whitespace, or a dot path segment.</exception>
+        /// <exception cref="FirebaseMessagingException">If the request fails.</exception>
+        public async Task<IReadOnlyList<TopicSubscription>> ListTopicSubscriptionsAsync(string registrationId)
+        {
+            return await this.ListTopicSubscriptionsAsync(registrationId, default)
+                .ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Lists all topic subscriptions for a Firebase installation ID or FCM registration token.
+        /// The results are collected across all pages and do not represent an atomic snapshot.
+        /// Requires the <c>cloudmessaging.topicSubscriptions.list</c> IAM permission.
+        /// </summary>
+        /// <param name="registrationId">The Firebase installation ID or FCM registration token.</param>
+        /// <param name="cancellationToken">A cancellation token to monitor the asynchronous operation.</param>
+        /// <returns>A task that completes with the subscription list, which may be empty.</returns>
+        /// <exception cref="ArgumentNullException">If the registration ID is null.</exception>
+        /// <exception cref="ArgumentException">If the registration ID is empty, whitespace, or a dot path segment.</exception>
+        /// <exception cref="FirebaseMessagingException">If the request fails.</exception>
+        public async Task<IReadOnlyList<TopicSubscription>> ListTopicSubscriptionsAsync(
+            string registrationId, CancellationToken cancellationToken)
+        {
+            return await this.messagingClient.ListTopicSubscriptionsAsync(registrationId, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Lists one page of topic subscriptions for a Firebase installation ID or FCM
+        /// registration token. Requires the <c>cloudmessaging.topicSubscriptions.list</c>
+        /// IAM permission.
+        /// </summary>
+        /// <param name="registrationId">The Firebase installation ID or FCM registration token.</param>
+        /// <param name="pageSize">The maximum number of results to request. If omitted, the
+        /// service defaults to 1000; values above 2000 are capped by the service.</param>
+        /// <param name="pageToken">The next-page token from a previous call, or null for the first page.</param>
+        /// <param name="cancellationToken">A cancellation token to monitor the asynchronous operation.</param>
+        /// <returns>A page of subscriptions and a token for the next page, if any.</returns>
+        /// <exception cref="ArgumentNullException">If the registration ID is null.</exception>
+        /// <exception cref="ArgumentException">If the registration ID, page size, or page token is invalid.</exception>
+        /// <exception cref="FirebaseMessagingException">If the request fails.</exception>
+        public async Task<TopicSubscriptionsPage> ListTopicSubscriptionsPageAsync(
+            string registrationId,
+            int? pageSize = null,
+            string pageToken = null,
+            CancellationToken cancellationToken = default)
+        {
+            return await this.messagingClient.ListTopicSubscriptionsPageAsync(
+                registrationId, pageSize, pageToken, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
         /// Subscribes a list of registration tokens to a topic.
         /// </summary>
         /// <param name="registrationTokens">A list of registration tokens to subscribe.</param>
