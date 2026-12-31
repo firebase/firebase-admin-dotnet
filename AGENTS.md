@@ -54,9 +54,9 @@ dotnet test FirebaseAdmin/FirebaseAdmin.Tests --framework net462
 
 ## Dependency Management
 
--   **Manager**: Dependencies are managed using NuGet.
--   **Manifest**: The `FirebaseAdmin/FirebaseAdmin/FirebaseAdmin.csproj` file lists all dependencies.
--   **Command**: To add a dependency, use `dotnet add package <PACKAGE_NAME>`.
+-   **Manager**: Dependencies are managed using NuGet with Central Package Management (`ManagePackageVersionsCentrally=true`) and pinned via `packages.lock.json`.
+-   **Manifest**: Package versions are declared centrally in `FirebaseAdmin/Directory.Packages.props`. Individual project files (such as `FirebaseAdmin/FirebaseAdmin/FirebaseAdmin.csproj`) list `<PackageReference>` entries without `Version` attributes.
+-   **Command**: To add or update a dependency, update the `<PackageVersion>` entry in `FirebaseAdmin/Directory.Packages.props` (and add a versionless `<PackageReference Include="<PACKAGE_NAME>" />` in the target `.csproj`, or run `dotnet add <PROJECT> package <PACKAGE_NAME>`), then run `dotnet restore FirebaseAdmin/FirebaseAdmin.sln` to refresh `packages.lock.json`.
 
 ## Critical Developer Journeys
 

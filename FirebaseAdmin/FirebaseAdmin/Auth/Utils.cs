@@ -34,8 +34,9 @@ namespace FirebaseAdmin.Auth
         internal static string BuildAuthUrl(string projectId, UrlOptions options = null)
         {
             var version = !string.IsNullOrEmpty(options?.ApiVersion) ? options.ApiVersion : "v1";
-            var tenant = !string.IsNullOrEmpty(options?.TenantId) ?
-                $"/tenants/{options.TenantId}" : string.Empty;
+            var tenant = !string.IsNullOrEmpty(options?.TenantId)
+                ? $"/tenants/{options.TenantId}"
+                : string.Empty;
             var url = string.Format(IdToolkitUrl, version, projectId, tenant);
             if (!string.IsNullOrWhiteSpace(options?.EmulatorHost))
             {
