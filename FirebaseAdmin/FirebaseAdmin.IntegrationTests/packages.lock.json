@@ -84,10 +84,10 @@
       },
       "Google.Api.Gax": {
         "type": "Transitive",
-        "resolved": "4.16.0",
-        "contentHash": "TgfWeXQL4zg46PccKBc8r6mz9q6IG6l2sED0EfL+dtQRQJkdJbkXwumip+Y8hZ85nKG38Gq1pPMqmTMIFaS7TA==",
+        "resolved": "4.16.2",
+        "contentHash": "u+ngkqMbGB1pCDOW2FUPCJJ435+46DcyJ9QTddeIGIoohYMohvD3bXMCOYgiLsARaPUos/VUpEvjgOB+Dw3CzQ==",
         "dependencies": {
-          "Microsoft.Bcl.AsyncInterfaces": "10.0.14",
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.16",
           "Newtonsoft.Json": "13.0.4",
           "System.Diagnostics.DiagnosticSource": "8.0.1",
           "System.ValueTuple": "4.6.2"
@@ -95,16 +95,16 @@
       },
       "Google.Apis": {
         "type": "Transitive",
-        "resolved": "1.78.0",
-        "contentHash": "pKMYqVircLwkdWwTIkNlwJ8FlUNuG9ZqkmnyJ03vJ51j/Ph59+C/Cp4XWLj0NeeTH6LmLaScweJ3kw+kjZ+clg==",
+        "resolved": "1.80.0",
+        "contentHash": "nDJhsqJdyztEY3f9e9lG17oKuWpcXTpGjAWlp4PM2odcth+XJSQGqiGMMpm3thmHcIJCSNH3LcKUP6cdUy2VGw==",
         "dependencies": {
-          "Google.Apis.Core": "1.78.0"
+          "Google.Apis.Core": "1.80.0"
         }
       },
       "Google.Apis.Core": {
         "type": "Transitive",
-        "resolved": "1.78.0",
-        "contentHash": "rkiq62czYwim6XtS4GEI80zQMOHZbB8UqP3oeFcjvj8x5bUmdWagcT7oHQeQhMR1eq9tbmpvYvNy490iDvk6bQ==",
+        "resolved": "1.80.0",
+        "contentHash": "4LaBM/RA9snfxsUYuDevDc9QIaFtLKsBjg3009+dRZQgCDJt7oXq65LEl9ofvhEDMKxsSksKw86ffwAZTY1W7w==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.4"
         }
@@ -285,30 +285,30 @@
       "firebaseadmin": {
         "type": "Project",
         "dependencies": {
-          "Google.Api.Gax.Rest": "[4.16.0, )",
-          "Google.Apis.Auth": "[1.78.0, )",
+          "Google.Api.Gax.Rest": "[4.16.2, )",
+          "Google.Apis.Auth": "[1.80.0, )",
           "System.Collections.Immutable": "[11.0.1, )"
         }
       },
       "Google.Api.Gax.Rest": {
         "type": "CentralTransitive",
-        "requested": "[4.16.0, )",
-        "resolved": "4.16.0",
-        "contentHash": "zhUGTAfjEfo8TojTaU6Hd5HnolqylxDXpnf2RTi6bGLuDW0AESuKH/jSfR59xkG+pBuy+AxT1HhkxO5ZW9O3iA==",
+        "requested": "[4.16.2, )",
+        "resolved": "4.16.2",
+        "contentHash": "bKi9TIZH62j3X/47B4t60Ub9njO7TuTOenwqAqwG7JhwzR6Zuuc7uGnkKTBR/OUUGxAfVZpYhLG4eskkz7bxlg==",
         "dependencies": {
-          "Google.Api.Gax": "4.16.0",
-          "Google.Apis.Auth": "[1.78.0, 2.0.0)",
+          "Google.Api.Gax": "4.16.2",
+          "Google.Apis.Auth": "[1.80.0, 2.0.0)",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2"
         }
       },
       "Google.Apis.Auth": {
         "type": "CentralTransitive",
-        "requested": "[1.78.0, )",
-        "resolved": "1.78.0",
-        "contentHash": "C+Jzd1tTqZ3/2wVi5Tlkcvqt/+o67/JHvXSZCy89CfhSRwL5bm1HsKbk1KM0sBKGc/RKC8Pr/FsG6n6OZO/MFA==",
+        "requested": "[1.80.0, )",
+        "resolved": "1.80.0",
+        "contentHash": "7KHyVEOR3s4gLMt9sNf9R4bgZ0LTJvriXZPKIgtHVZlY6xp2YjADLmlsV7pNPZnlV2lI8NiF8Xswm/IblE/XoQ==",
         "dependencies": {
-          "Google.Apis": "1.78.0",
-          "Google.Apis.Core": "1.78.0"
+          "Google.Apis": "1.80.0",
+          "Google.Apis.Core": "1.80.0"
         }
       }
     },
@@ -383,26 +383,26 @@
       },
       "Google.Api.Gax": {
         "type": "Transitive",
-        "resolved": "4.16.0",
-        "contentHash": "TgfWeXQL4zg46PccKBc8r6mz9q6IG6l2sED0EfL+dtQRQJkdJbkXwumip+Y8hZ85nKG38Gq1pPMqmTMIFaS7TA==",
+        "resolved": "4.16.2",
+        "contentHash": "u+ngkqMbGB1pCDOW2FUPCJJ435+46DcyJ9QTddeIGIoohYMohvD3bXMCOYgiLsARaPUos/VUpEvjgOB+Dw3CzQ==",
         "dependencies": {
-          "Microsoft.Bcl.AsyncInterfaces": "10.0.14",
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.16",
           "Newtonsoft.Json": "13.0.4",
           "System.Diagnostics.DiagnosticSource": "8.0.1"
         }
       },
       "Google.Apis": {
         "type": "Transitive",
-        "resolved": "1.78.0",
-        "contentHash": "pKMYqVircLwkdWwTIkNlwJ8FlUNuG9ZqkmnyJ03vJ51j/Ph59+C/Cp4XWLj0NeeTH6LmLaScweJ3kw+kjZ+clg==",
+        "resolved": "1.80.0",
+        "contentHash": "nDJhsqJdyztEY3f9e9lG17oKuWpcXTpGjAWlp4PM2odcth+XJSQGqiGMMpm3thmHcIJCSNH3LcKUP6cdUy2VGw==",
         "dependencies": {
-          "Google.Apis.Core": "1.78.0"
+          "Google.Apis.Core": "1.80.0"
         }
       },
       "Google.Apis.Core": {
         "type": "Transitive",
-        "resolved": "1.78.0",
-        "contentHash": "rkiq62czYwim6XtS4GEI80zQMOHZbB8UqP3oeFcjvj8x5bUmdWagcT7oHQeQhMR1eq9tbmpvYvNy490iDvk6bQ==",
+        "resolved": "1.80.0",
+        "contentHash": "4LaBM/RA9snfxsUYuDevDc9QIaFtLKsBjg3009+dRZQgCDJt7oXq65LEl9ofvhEDMKxsSksKw86ffwAZTY1W7w==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.4"
         }
@@ -570,30 +570,30 @@
       "firebaseadmin": {
         "type": "Project",
         "dependencies": {
-          "Google.Api.Gax.Rest": "[4.16.0, )",
-          "Google.Apis.Auth": "[1.78.0, )",
+          "Google.Api.Gax.Rest": "[4.16.2, )",
+          "Google.Apis.Auth": "[1.80.0, )",
           "System.Collections.Immutable": "[11.0.1, )"
         }
       },
       "Google.Api.Gax.Rest": {
         "type": "CentralTransitive",
-        "requested": "[4.16.0, )",
-        "resolved": "4.16.0",
-        "contentHash": "zhUGTAfjEfo8TojTaU6Hd5HnolqylxDXpnf2RTi6bGLuDW0AESuKH/jSfR59xkG+pBuy+AxT1HhkxO5ZW9O3iA==",
+        "requested": "[4.16.2, )",
+        "resolved": "4.16.2",
+        "contentHash": "bKi9TIZH62j3X/47B4t60Ub9njO7TuTOenwqAqwG7JhwzR6Zuuc7uGnkKTBR/OUUGxAfVZpYhLG4eskkz7bxlg==",
         "dependencies": {
-          "Google.Api.Gax": "4.16.0",
-          "Google.Apis.Auth": "[1.78.0, 2.0.0)",
+          "Google.Api.Gax": "4.16.2",
+          "Google.Apis.Auth": "[1.80.0, 2.0.0)",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2"
         }
       },
       "Google.Apis.Auth": {
         "type": "CentralTransitive",
-        "requested": "[1.78.0, )",
-        "resolved": "1.78.0",
-        "contentHash": "C+Jzd1tTqZ3/2wVi5Tlkcvqt/+o67/JHvXSZCy89CfhSRwL5bm1HsKbk1KM0sBKGc/RKC8Pr/FsG6n6OZO/MFA==",
+        "requested": "[1.80.0, )",
+        "resolved": "1.80.0",
+        "contentHash": "7KHyVEOR3s4gLMt9sNf9R4bgZ0LTJvriXZPKIgtHVZlY6xp2YjADLmlsV7pNPZnlV2lI8NiF8Xswm/IblE/XoQ==",
         "dependencies": {
-          "Google.Apis": "1.78.0",
-          "Google.Apis.Core": "1.78.0",
+          "Google.Apis": "1.80.0",
+          "Google.Apis.Core": "1.80.0",
           "System.Management": "7.0.2"
         }
       }
